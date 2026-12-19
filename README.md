@@ -13,7 +13,7 @@ The input chain accepts established and related connections, loopback, ICMP and 
 
 ## Requirements
 
-- `apt` role
+- [`apt`](https://github.com/its-me/ansible.role.apt) role, found by its short name: next to this role in `roles/`, or in the same collection
 
 ## Variables
 
