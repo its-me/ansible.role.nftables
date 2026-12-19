@@ -11,7 +11,7 @@
     mode: '0755'
     validate: nft -c -f %s
   become: true
-  notify: Apply nftables ruleset
+  notify: Reload nftables
   tags: ['nftables', 'config']
 
 

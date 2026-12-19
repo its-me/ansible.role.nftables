@@ -10,6 +10,10 @@
         src: /etc/nftables.conf
       register: verify_config
 
+    - name: Load configuration, as the service does
+      ansible.builtin.command: nft -f /etc/nftables.conf
+      changed_when: false
+
     - name: Read loaded ruleset
       ansible.builtin.command: nft list ruleset
       register: verify_ruleset

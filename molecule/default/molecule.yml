@@ -20,7 +20,7 @@ platforms:
 provisioner:
   name: ansible
   options:
-    # the instance has no systemd to run the service
+    # the instance has no systemd to manage the service
     skip-tags: service
   inventory:
     host_vars:

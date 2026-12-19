@@ -2,8 +2,9 @@
 # nftables handlers
 
 
-- name: Apply nftables ruleset
+- name: Reload nftables
   become: true
-  ansible.builtin.command: nft -f {{ nftables_config_file }}
-  changed_when: true
+  ansible.builtin.service:
+    name: nftables
+    state: reloaded
   when: nftables_enabled

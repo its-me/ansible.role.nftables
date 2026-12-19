@@ -4,8 +4,8 @@
 
 - name: Converge
   hosts: all
+  # nftables_enabled stays off: the instance has no systemd to reload the service
   vars:
-    nftables_enabled: true
     nftables_tcp_ports:
       - 22
       - 80
