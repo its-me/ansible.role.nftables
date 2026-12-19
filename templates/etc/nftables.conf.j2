@@ -1,0 +1,40 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}, last change: {{ template_mtime.strftime('%Y-%m-%d %H:%M:%S') }}
+
+# replace only this table, leaving the tables of other tools in place
+table inet {{ nftables_table }}
+delete table inet {{ nftables_table }}
+
+table inet {{ nftables_table }} {
+	chain input {
+		type filter hook input priority filter; policy {{ nftables_input_policy }};
+
+		ct state established,related accept
+		ct state invalid drop
+		iif lo accept
+		meta l4proto { icmp, ipv6-icmp } accept
+{% if nftables_tcp_ports | length > 0 %}
+		tcp dport { {{ nftables_tcp_ports | join(', ') }} } accept
+{% endif %}
+{% if nftables_udp_ports | length > 0 %}
+		udp dport { {{ nftables_udp_ports | join(', ') }} } accept
+{% endif %}
+{% for rule in nftables_input_rules %}
+		{{ rule }}
+{% endfor %}
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy {{ nftables_forward_policy }};
+{% for rule in nftables_forward_rules %}
+		{{ rule }}
+{% endfor %}
+	}
+
+	chain output {
+		type filter hook output priority filter; policy {{ nftables_output_policy }};
+{% for rule in nftables_output_rules %}
+		{{ rule }}
+{% endfor %}
+	}
+}

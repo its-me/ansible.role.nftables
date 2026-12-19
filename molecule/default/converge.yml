@@ -1,0 +1,20 @@
+---
+# nftables molecule converge
+
+
+- name: Converge
+  hosts: all
+  vars:
+    nftables_enabled: true
+    nftables_tcp_ports:
+      - 22
+      - 80
+      - 443
+    nftables_udp_ports:
+      - 53
+    nftables_input_rules:
+      - tcp dport 8000-8100 ip saddr 10.0.0.0/8 accept
+    nftables_forward_rules:
+      - iifname "br0" accept
+  roles:
+    - role: its_me.nftables

@@ -1,0 +1,16 @@
+---
+# nftables meta
+
+
+dependencies:
+  - role: apt
+    apt_packages: '{{ nftables_packages }}'
+    tags: ['nftables', 'packages']
+
+
+galaxy_info:
+  standalone: false
+  role_name: nftables
+  namespace: its_me
+  author: Sergey Kanafyev
+  description: Manages an nftables firewall on Debian

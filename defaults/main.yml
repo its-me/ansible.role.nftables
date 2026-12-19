@@ -1,0 +1,27 @@
+---
+# nftables defaults
+
+
+nftables_enabled: false
+
+nftables_packages:
+  - nftables
+
+nftables_config_file: /etc/nftables.conf
+nftables_table: filter
+
+
+# chain policies
+nftables_input_policy: drop
+nftables_forward_policy: drop
+nftables_output_policy: accept
+
+# ports accepted in the input chain; the SSH port of Ansible is kept open by default
+nftables_tcp_ports:
+  - '{{ ansible_port | default(22) }}'
+nftables_udp_ports: []
+
+# extra rules appended to the chains
+nftables_input_rules: []
+nftables_forward_rules: []
+nftables_output_rules: []

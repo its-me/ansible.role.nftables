@@ -1,0 +1,15 @@
+---
+# nftables molecule prepare
+
+
+- name: Prepare
+  hosts: all
+  tasks:
+    - name: Install nftables to add a table of another tool
+      ansible.builtin.apt:
+        name: nftables
+        update_cache: true
+
+    - name: Add table of another tool, which the role leaves in place
+      ansible.builtin.command: nft add table ip other
+      changed_when: true

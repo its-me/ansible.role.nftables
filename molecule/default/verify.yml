@@ -1,0 +1,34 @@
+---
+# nftables molecule verify
+
+
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Read configuration
+      ansible.builtin.slurp:
+        src: /etc/nftables.conf
+      register: verify_config
+
+    - name: Read loaded ruleset
+      ansible.builtin.command: nft list ruleset
+      register: verify_ruleset
+      changed_when: false
+
+    - name: Check configuration and loaded ruleset
+      vars:
+        verify_content: '{{ verify_config.content | b64decode }}'
+      ansible.builtin.assert:
+        that:
+          - verify_content is search('^#!/usr/sbin/nft -f\n# Ansible managed')
+          - verify_content is not search('flush ruleset')
+          - verify_ruleset.stdout is search('table ip other')
+          - verify_ruleset.stdout is search('table inet filter')
+          - verify_ruleset.stdout is search('hook input priority filter; policy drop;')
+          - verify_ruleset.stdout is search('hook forward priority filter; policy drop;')
+          - verify_ruleset.stdout is search('hook output priority filter; policy accept;')
+          - verify_ruleset.stdout is search('ct state established,related accept')
+          - verify_ruleset.stdout is search('tcp dport \{ 22, 80, 443 \} accept')
+          - verify_ruleset.stdout is search('udp dport 53 accept')
+          - verify_ruleset.stdout is search('tcp dport 8000-8100 ip saddr 10.0.0.0/8 accept')
+          - verify_ruleset.stdout is search('iifname "br0" accept')

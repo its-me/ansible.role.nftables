@@ -1,0 +1,9 @@
+---
+# nftables handlers
+
+
+- name: Apply nftables ruleset
+  become: true
+  ansible.builtin.command: nft -f {{ nftables_config_file }}
+  changed_when: true
+  when: nftables_enabled
