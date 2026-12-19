@@ -1,9 +1,13 @@
 #!/usr/sbin/nft -f
 # {{ ansible_managed }}, last change: {{ template_mtime.strftime('%Y-%m-%d %H:%M:%S') }}
 
+{% if nftables_keep_other_tables %}
 # replace only this table, leaving the tables of other tools in place
 table inet {{ nftables_table }}
 delete table inet {{ nftables_table }}
+{% else %}
+flush ruleset
+{% endif %}
 
 table inet {{ nftables_table }} {
 	chain input {

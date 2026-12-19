@@ -10,6 +10,6 @@
         name: nftables
         update_cache: true
 
-    - name: Add table of another tool, which the role leaves in place
+    - name: Add table of another tool, which the default flush removes
       ansible.builtin.command: nft add table ip other
       changed_when: true

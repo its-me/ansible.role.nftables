@@ -25,8 +25,8 @@
       ansible.builtin.assert:
         that:
           - verify_content is search('^#!/usr/sbin/nft -f\n# Ansible managed')
-          - verify_content is not search('flush ruleset')
-          - verify_ruleset.stdout is search('table ip other')
+          - verify_content is search('(?m)^flush ruleset$')
+          - verify_ruleset.stdout is not search('table ip other')
           - verify_ruleset.stdout is search('table inet filter')
           - verify_ruleset.stdout is search('hook input priority filter; policy drop;')
           - verify_ruleset.stdout is search('hook forward priority filter; policy drop;')

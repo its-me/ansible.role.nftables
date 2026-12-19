@@ -10,6 +10,9 @@ nftables_packages:
 nftables_config_file: /etc/nftables.conf
 nftables_table: filter
 
+# replace only nftables_table instead of flushing the whole ruleset
+nftables_keep_other_tables: false
+
 
 # chain policies
 nftables_input_policy: drop
