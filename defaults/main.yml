@@ -2,7 +2,7 @@
 # nftables defaults
 
 
-nftables_enabled: false
+nftables_enabled: true
 
 nftables_packages:
   - nftables
