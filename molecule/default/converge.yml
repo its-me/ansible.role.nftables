@@ -8,11 +8,12 @@
     # the instance has no systemd to reload the service
     nftables_enabled: false
     nftables_tcp_ports:
-      - 22
-      - 80
+      - 80: http
       - 443
+      - 8000-8100
+      - 9000-9100: range
     nftables_udp_ports:
-      - 53
+      - 53: dns
     nftables_input_rules:
       - tcp dport 8000-8100 ip saddr 10.0.0.0/8 accept
     nftables_forward_rules:

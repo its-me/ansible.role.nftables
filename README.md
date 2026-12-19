@@ -27,13 +27,31 @@ The input chain accepts established and related connections, loopback, ICMP and 
 | `nftables_input_policy` | `drop` | Policy of the input chain |
 | `nftables_forward_policy` | `drop` | Policy of the forward chain |
 | `nftables_output_policy` | `accept` | Policy of the output chain |
-| `nftables_tcp_ports` | `['{{ ansible_port \| default(22) }}']` | TCP ports and ranges accepted in the input chain |
+| `nftables_ssh_port` | `{{ ansible_port \| default(22) }}` | SSH port accepted before the other ports, with the comment `ssh`; `null` leaves it out |
+| `nftables_tcp_ports` | `[]` | TCP ports and ranges accepted in the input chain |
 | `nftables_udp_ports` | `[]` | UDP ports and ranges accepted in the input chain |
 | `nftables_input_rules` | `[]` | Extra rules appended to the input chain |
 | `nftables_forward_rules` | `[]` | Extra rules appended to the forward chain |
 | `nftables_output_rules` | `[]` | Extra rules appended to the output chain |
 
-The default TCP port is the SSH port Ansible connects to, so the firewall doesn't lock Ansible out. Setting `nftables_tcp_ports` replaces it: keep the SSH port in the list.
+Each port gets its own rule. An item is a port, a range such as `8000-8100`, or a mapping of a port to its comment, which the rule carries and `nft list ruleset` shows:
+
+```yaml
+nftables_tcp_ports:
+  - 80: http
+  - 443
+  - 9000-9100: range
+```
+
+```
+tcp dport 80 accept comment "http"
+tcp dport 443 accept
+tcp dport 9000-9100 accept comment "range"
+```
+
+Keep the space after the colon: `- 80:http` is a port named `80:http`, which `nft -c` rejects. Rules in `nftables_input_rules` and the other rule lists take a comment written into the rule.
+
+`nftables_ssh_port` defaults to the SSH port Ansible connects to and is separate from `nftables_tcp_ports`, so setting the ports doesn't lock Ansible out.
 
 `nftables_keep_other_tables` decides who owns the ruleset:
 
@@ -46,13 +64,12 @@ The forward policy `drop` blocks routed traffic, including the traffic of Docker
 
 ```yaml
 nftables_tcp_ports:
-  - 22
-  - 80
-  - 443
+  - 80: http
+  - 443: https
   - 8000-8100
 
 nftables_input_rules:
-  - tcp dport 9100 ip saddr 10.0.0.0/8 accept
+  - tcp dport 9100 ip saddr 10.0.0.0/8 accept comment "node exporter"
 ```
 
 ## Tags

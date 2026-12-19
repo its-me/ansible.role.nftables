@@ -17,12 +17,16 @@ table inet {{ nftables_table }} {
 		ct state invalid drop
 		iif lo accept
 		meta l4proto { icmp, ipv6-icmp } accept
-{% if nftables_tcp_ports | length > 0 %}
-		tcp dport { {{ nftables_tcp_ports | join(', ') }} } accept
+{% if nftables_ssh_port is not none %}
+		tcp dport {{ nftables_ssh_port }} accept comment "ssh"
 {% endif %}
-{% if nftables_udp_ports | length > 0 %}
-		udp dport { {{ nftables_udp_ports | join(', ') }} } accept
-{% endif %}
+{# a port is a number, a range or a mapping of a port to its comment #}
+{% for protocol, ports in [('tcp', nftables_tcp_ports), ('udp', nftables_udp_ports)] %}
+{% for item in ports %}
+{% set port = (item | dict2items | first) if item is mapping else {'key': item, 'value': none} %}
+		{{ protocol }} dport {{ port.key }} accept{{ (' comment "' ~ port.value ~ '"') if port.value is not none }}
+{% endfor %}
+{% endfor %}
 {% for rule in nftables_input_rules %}
 		{{ rule }}
 {% endfor %}

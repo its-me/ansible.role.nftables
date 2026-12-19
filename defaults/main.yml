@@ -21,9 +21,13 @@ nftables_input_policy: drop
 nftables_forward_policy: drop
 nftables_output_policy: accept
 
-# ports accepted in the input chain; the SSH port of Ansible is kept open by default
-nftables_tcp_ports:
-  - '{{ ansible_port | default(22) }}'
+# SSH port accepted in the input chain before the other ports, the one Ansible connects to by default;
+# null leaves it out
+nftables_ssh_port: '{{ ansible_port | default(22) }}'
+
+# ports accepted in the input chain, one rule each: a port, a range such as 8000-8100,
+# or a mapping of a port to its comment, such as 80: http
+nftables_tcp_ports: []
 nftables_udp_ports: []
 
 # extra rules appended to the chains
