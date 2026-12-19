@@ -10,7 +10,9 @@ nftables_packages:
 nftables_config_file: /etc/nftables.conf
 nftables_table: filter
 
-# replace only nftables_table instead of flushing the whole ruleset
+# replace only nftables_table instead of flushing the whole ruleset;
+# turn it on where other tools add their own tables, such as Docker, libvirt or fail2ban,
+# so loading the file doesn't remove their rules; while off, the file owns the whole ruleset
 nftables_keep_other_tables: false
 
 

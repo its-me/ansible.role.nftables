@@ -23,7 +23,7 @@ The input chain accepts established and related connections, loopback, ICMP and 
 | `nftables_packages` | `['nftables']` | Packages to install |
 | `nftables_config_file` | `/etc/nftables.conf` | Configuration file |
 | `nftables_table` | `filter` | Name of the `inet` table |
-| `nftables_keep_other_tables` | `false` | Replace only `nftables_table` instead of flushing the whole ruleset |
+| `nftables_keep_other_tables` | `false` | Replace only `nftables_table` instead of flushing the whole ruleset, see below |
 | `nftables_input_policy` | `drop` | Policy of the input chain |
 | `nftables_forward_policy` | `drop` | Policy of the forward chain |
 | `nftables_output_policy` | `accept` | Policy of the output chain |
@@ -35,7 +35,12 @@ The input chain accepts established and related connections, loopback, ICMP and 
 
 The default TCP port is the SSH port Ansible connects to, so the firewall doesn't lock Ansible out. Setting `nftables_tcp_ports` replaces it: keep the SSH port in the list.
 
-On hosts where other tools add their own tables, such as Docker, turn `nftables_keep_other_tables` on, or loading the file removes their rules. The forward policy `drop` also blocks routed traffic, including the traffic of Docker containers; set it to `accept` or add forward rules on such hosts.
+`nftables_keep_other_tables` decides who owns the ruleset:
+
+- Off, the default: the file owns the whole ruleset. Every load starts with `flush ruleset`, so rules added by hand or by other tools are removed and the host ends up with exactly the rules of the file.
+- On: the file owns only `nftables_table`, which it deletes and recreates. Turn it on where other tools add their own tables, such as Docker, libvirt or fail2ban, so loading the file doesn't remove their rules. Their chains still see the traffic: a packet dropped by any table is dropped.
+
+The forward policy `drop` blocks routed traffic, including the traffic of Docker containers; on such hosts, set it to `accept` or add forward rules, besides turning `nftables_keep_other_tables` on.
 
 ## Usage
 
