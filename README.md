@@ -11,6 +11,8 @@ Manages an nftables firewall on Debian.
 
 The input chain accepts established and related connections, loopback, ICMP and ICMPv6, then the ports and rules given; everything else gets the chain policy.
 
+Every rule the role writes has a counter, and each chain ends with a counter rule commented with its policy, which counts the packets left to the policy. `nft list ruleset` shows the packets and bytes of each; a reload of the file resets them to zero. Rules in `nftables_input_rules` and the other rule lists are written as given: add `counter` to them where wanted, such as `tcp dport 8000-8100 ip saddr 10.0.0.0/8 counter accept`.
+
 ## Requirements
 
 - [`apt`](https://github.com/its-me/ansible.role.apt) role, found by its short name: next to this role in `roles/`, or in the same collection
@@ -44,9 +46,9 @@ nftables_tcp_ports:
 ```
 
 ```
-tcp dport 80 accept comment "http"
-tcp dport 443 accept
-tcp dport 9000-9100 accept comment "range"
+tcp dport 80 counter accept comment "http"
+tcp dport 443 counter accept
+tcp dport 9000-9100 counter accept comment "range"
 ```
 
 Keep the space after the colon: `- 80:http` is a port named `80:http`, which `nft -c` rejects. Rules in `nftables_input_rules` and the other rule lists take a comment written into the rule.

@@ -13,23 +13,24 @@ table inet {{ nftables_table }} {
 	chain input {
 		type filter hook input priority filter; policy {{ nftables_input_policy }};
 
-		ct state established,related accept
-		ct state invalid drop
-		iif lo accept
-		meta l4proto { icmp, ipv6-icmp } accept
+		ct state established,related counter accept
+		ct state invalid counter drop
+		iif lo counter accept
+		meta l4proto { icmp, ipv6-icmp } counter accept
 {% if nftables_ssh_port is not none %}
-		tcp dport {{ nftables_ssh_port }} accept comment "ssh"
+		tcp dport {{ nftables_ssh_port }} counter accept comment "ssh"
 {% endif %}
 {# a port is a number, a range or a mapping of a port to its comment #}
 {% for protocol, ports in [('tcp', nftables_tcp_ports), ('udp', nftables_udp_ports)] %}
 {% for item in ports %}
 {% set port = (item | dict2items | first) if item is mapping else {'key': item, 'value': none} %}
-		{{ protocol }} dport {{ port.key }} accept{{ (' comment "' ~ port.value ~ '"') if port.value is not none }}
+		{{ protocol }} dport {{ port.key }} counter accept{{ (' comment "' ~ port.value ~ '"') if port.value is not none }}
 {% endfor %}
 {% endfor %}
 {% for rule in nftables_input_rules %}
 		{{ rule }}
 {% endfor %}
+		counter comment "policy {{ nftables_input_policy }}"
 	}
 
 	chain forward {
@@ -37,6 +38,7 @@ table inet {{ nftables_table }} {
 {% for rule in nftables_forward_rules %}
 		{{ rule }}
 {% endfor %}
+		counter comment "policy {{ nftables_forward_policy }}"
 	}
 
 	chain output {
@@ -44,5 +46,6 @@ table inet {{ nftables_table }} {
 {% for rule in nftables_output_rules %}
 		{{ rule }}
 {% endfor %}
+		counter comment "policy {{ nftables_output_policy }}"
 	}
 }
